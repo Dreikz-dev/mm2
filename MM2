@@ -1,0 +1,1761 @@
+-- DREIKZ HUB / MM2 | by TheDreikz developer
+-- LocalScript - Aimbot + Farm + Extras (Estable para Móvil · Contraste Premium)
+
+local Players = game:GetService("Players")
+local UIS     = game:GetService("UserInputService")
+local RS      = game:GetService("RunService")
+local TS      = game:GetService("TweenService")
+local Debris  = game:GetService("Debris")
+local Lighting = game:GetService("Lighting")
+local LP      = Players.LocalPlayer
+local Cam     = workspace.CurrentCamera
+
+local Cfg = {
+	Title = "DREIKZ HUB", Sub = "by TheDreikz · MM2",
+	Discord = "https://discord.gg/5kqceFG2T",
+	Website = "https://nexlinks.site",
+	ToggleKey = Enum.KeyCode.RightShift,
+	LogoId = "rbxassetid://72382222343927",
+	BgId   = "rbxassetid://120827713664878",
+}
+
+local BG        = Color3.fromRGB(8, 7, 10)
+local PANEL     = Color3.fromRGB(20, 17, 24)
+local PANEL2    = Color3.fromRGB(26, 22, 30)
+local SCALE     = Color3.fromRGB(32, 28, 38)
+local BTN_BG    = Color3.fromRGB(17, 15, 22)
+local BTN_HOVER = Color3.fromRGB(28, 23, 34)
+local LINE      = Color3.fromRGB(58, 52, 66)
+local OFFCOL    = Color3.fromRGB(46, 42, 52)
+local RED       = Color3.fromRGB(196, 24, 42)
+local RED2      = Color3.fromRGB(240, 42, 58)
+local REDDARK   = Color3.fromRGB(130, 14, 24)
+local EMBER     = Color3.fromRGB(255, 105, 55)
+local EMBER_L   = Color3.fromRGB(255, 160, 110)
+local BONE      = Color3.fromRGB(248, 244, 236)
+local ASH       = Color3.fromRGB(165, 157, 172)
+local OK        = Color3.fromRGB(72, 220, 145)
+local DISCORD   = Color3.fromRGB(88, 101, 242)
+local DISCORD2  = Color3.fromRGB(140, 110, 255)
+local WEB       = Color3.fromRGB(40, 160, 105)
+local WEB2      = Color3.fromRGB(80, 220, 150)
+local GREEN     = Color3.fromRGB(80, 220, 120)
+local BLUE      = Color3.fromRGB(70, 140, 255)
+local PURPLE    = Color3.fromRGB(180, 90, 220)
+local GOLD      = Color3.fromRGB(255, 200, 60)
+
+local okClip, setclip = pcall(function() return setclipboard end)
+if not okClip or typeof(setclip) ~= "function" then setclip = nil end
+
+local function tw(o, t, p, s, d)
+	local x = TS:Create(o, TweenInfo.new(t, s or Enum.EasingStyle.Quint, d or Enum.EasingDirection.Out), p)
+	x:Play(); return x
+end
+local function new(c, props, parent)
+	local i = Instance.new(c)
+	for k, v in pairs(props) do i[k] = v end
+	i.Parent = parent; return i
+end
+local function round(o, r) return new("UICorner", {CornerRadius = UDim.new(0, r or 10)}, o) end
+local function stroke(o, col, th, tr)
+	return new("UIStroke", {Color = col, Thickness = th or 1, Transparency = tr or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, o)
+end
+local function grad(o, c1, c2, rot)
+	return new("UIGradient", {Color = ColorSequence.new(c1, c2), Rotation = rot or 45}, o)
+end
+local function lbl(parent, text, size, col, font, pos, sz, align)
+	return new("TextLabel", {BackgroundTransparency = 1, Text = text, TextSize = size, TextColor3 = col,
+		Font = font or Enum.Font.GothamMedium, Position = pos or UDim2.new(),
+		Size = sz or UDim2.fromScale(1, 1), TextXAlignment = align or Enum.TextXAlignment.Left}, parent)
+end
+
+local old = LP:WaitForChild("PlayerGui"):FindFirstChild("DreikzHubMM2")
+if old then old:Destroy() end
+local oldExtra = LP:WaitForChild("PlayerGui"):FindFirstChild("DreikzExtra")
+if oldExtra then oldExtra:Destroy() end
+
+local gui = new("ScreenGui", {
+	Name = "DreikzHubMM2", ResetOnSpawn = false, IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999,
+}, LP.PlayerGui)
+
+local conns = {}
+local function bind(signal, fn)
+	local c = signal:Connect(fn); conns[#conns + 1] = c; return c
+end
+gui.Destroying:Connect(function()
+	for _, c in ipairs(conns) do c:Disconnect() end
+	table.clear(conns)
+end)
+
+-- ═══════════════════════════════════════════════════════
+-- GUI EXTRAS (Botones sobre la pantalla · Fondo Oscuro + Texto Claro)
+-- ═══════════════════════════════════════════════════════
+local extraGui = new("ScreenGui", {Name = "DreikzExtra", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 1000}, LP.PlayerGui)
+
+-- Botón GRAB GUN
+local pickupBtn = new("TextButton", {
+	Name = "PickupBtn", Size = UDim2.fromOffset(90, 90),
+	Position = UDim2.new(1, -110, 1, -240), AnchorPoint = Vector2.new(.5, .5),
+	BackgroundColor3 = BTN_BG, BackgroundTransparency = 0, Text = "",
+	Visible = true, AutoButtonColor = false, ZIndex = 5,
+}, extraGui)
+round(pickupBtn, 22)
+local pickupStroke = stroke(pickupBtn, Color3.fromRGB(100, 255, 100), 1.6, 0.1)
+local pickupScale = new("UIScale", {Scale = 1}, pickupBtn)
+new("TextLabel", {Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.new(0, 0, 0.1, 0), BackgroundTransparency = 1, Text = "✋", TextSize = 32, TextColor3 = Color3.fromRGB(100, 255, 100), Font = Enum.Font.GothamBold, ZIndex = 6}, pickupBtn)
+local pickText = new("TextLabel", {Size = UDim2.new(1, 0, 0.3, 0), Position = UDim2.new(0, 0, 0.65, 0), BackgroundTransparency = 1, Text = "Grab Gun", TextSize = 11, TextColor3 = BONE, TextStrokeColor3 = Color3.new(0,0,0), TextStrokeTransparency = 0.2, Font = Enum.Font.GothamBold, ZIndex = 6}, pickupBtn)
+
+-- Botón SHOOT MURD
+local killBtn = new("TextButton", {
+	Name = "KillBtn", Size = UDim2.fromOffset(90, 90),
+	Position = UDim2.new(1, -110, 1, -130), AnchorPoint = Vector2.new(.5, .5),
+	BackgroundColor3 = BTN_BG, BackgroundTransparency = 0, Text = "",
+	Visible = true, AutoButtonColor = false, ZIndex = 5,
+}, extraGui)
+round(killBtn, 22)
+local killStroke = stroke(killBtn, Color3.fromRGB(0, 200, 255), 1.6, 0.1)
+local killScale = new("UIScale", {Scale = 1}, killBtn)
+new("TextLabel", {Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.new(0, 0, 0.1, 0), BackgroundTransparency = 1, Text = "🎯", TextSize = 32, TextColor3 = Color3.fromRGB(0, 200, 255), Font = Enum.Font.GothamBold, ZIndex = 6}, killBtn)
+local killLabel = new("TextLabel", {Size = UDim2.new(1, 0, 0.3, 0), Position = UDim2.new(0, 0, 0.65, 0), BackgroundTransparency = 1, Text = "Shoot Murd", TextSize = 11, TextColor3 = BONE, TextStrokeColor3 = Color3.new(0,0,0), TextStrokeTransparency = 0.2, Font = Enum.Font.GothamBold, ZIndex = 6}, killBtn)
+
+-- Botón TP LOBBY / SAFE
+local safeBtn = new("TextButton", {
+	Name = "SafeBtn", Size = UDim2.fromOffset(80, 80),
+	Position = UDim2.new(1, -210, 1, -130), AnchorPoint = Vector2.new(.5, .5),
+	BackgroundColor3 = BTN_BG, BackgroundTransparency = 0, Text = "",
+	Visible = false, AutoButtonColor = false, ZIndex = 5,
+}, extraGui)
+round(safeBtn, 20)
+local safeStroke = stroke(safeBtn, PURPLE, 1.6, 0.1)
+local safeScale = new("UIScale", {Scale = 1}, safeBtn)
+new("TextLabel", {Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.new(0, 0, 0.1, 0), BackgroundTransparency = 1, Text = "🛡️", TextSize = 28, TextColor3 = PURPLE, Font = Enum.Font.GothamBold, ZIndex = 6}, safeBtn)
+local safeLabel = new("TextLabel", {Size = UDim2.new(1, 0, 0.3, 0), Position = UDim2.new(0, 0, 0.65, 0), BackgroundTransparency = 1, Text = "Safe TP", TextSize = 11, TextColor3 = BONE, TextStrokeColor3 = Color3.new(0,0,0), TextStrokeTransparency = 0.2, Font = Enum.Font.GothamBold, ZIndex = 6}, safeBtn)
+
+-- Botón SPEC SIGUIENTE
+local specBtn = new("TextButton", {
+	Name = "SpecBtn", Size = UDim2.fromOffset(80, 80),
+	Position = UDim2.new(1, -210, 1, -225), AnchorPoint = Vector2.new(.5, .5),
+	BackgroundColor3 = BTN_BG, BackgroundTransparency = 0, Text = "",
+	Visible = false, AutoButtonColor = false, ZIndex = 5,
+}, extraGui)
+round(specBtn, 20)
+local specStroke = stroke(specBtn, BLUE, 1.6, 0.1)
+local specScale = new("UIScale", {Scale = 1}, specBtn)
+new("TextLabel", {Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.new(0, 0, 0.1, 0), BackgroundTransparency = 1, Text = "👁️", TextSize = 28, TextColor3 = BLUE, Font = Enum.Font.GothamBold, ZIndex = 6}, specBtn)
+local specBtnLabel = new("TextLabel", {Size = UDim2.new(1, 0, 0.3, 0), Position = UDim2.new(0, 0, 0.65, 0), BackgroundTransparency = 1, Text = "Next Spec", TextSize = 11, TextColor3 = BONE, TextStrokeColor3 = Color3.new(0,0,0), TextStrokeTransparency = 0.2, Font = Enum.Font.GothamBold, ZIndex = 6}, specBtn)
+
+pickupBtn.MouseEnter:Connect(function() tw(pickupScale, .15, {Scale = 1.05}); tw(pickupBtn, .15, {BackgroundColor3 = BTN_HOVER}) end)
+pickupBtn.MouseLeave:Connect(function() tw(pickupScale, .15, {Scale = 1}); tw(pickupBtn, .15, {BackgroundColor3 = BTN_BG}) end)
+killBtn.MouseEnter:Connect(function() tw(killScale, .15, {Scale = 1.05}); tw(killBtn, .15, {BackgroundColor3 = BTN_HOVER}) end)
+killBtn.MouseLeave:Connect(function() tw(killScale, .15, {Scale = 1}); tw(killBtn, .15, {BackgroundColor3 = BTN_BG}) end)
+safeBtn.MouseEnter:Connect(function() tw(safeScale, .15, {Scale = 1.05}); tw(safeBtn, .15, {BackgroundColor3 = BTN_HOVER}) end)
+safeBtn.MouseLeave:Connect(function() tw(safeScale, .15, {Scale = 1}); tw(safeBtn, .15, {BackgroundColor3 = BTN_BG}) end)
+specBtn.MouseEnter:Connect(function() tw(specScale, .15, {Scale = 1.05}); tw(specBtn, .15, {BackgroundColor3 = BTN_HOVER}) end)
+specBtn.MouseLeave:Connect(function() tw(specScale, .15, {Scale = 1}); tw(specBtn, .15, {BackgroundColor3 = BTN_BG}) end)
+
+-- ═══════════════════════════════════════════════════════
+-- ARRASTRE UNIVERSAL (Corregido: no se traba)
+-- ═══════════════════════════════════════════════════════
+local function makeDraggable(target, onClick)
+	local d = {}
+	local p0 = target.Position
+	local sx, sy = p0.X.Scale, p0.Y.Scale
+	local cur = Vector2.new(p0.X.Offset, p0.Y.Offset)
+	local goal = cur
+	local dragging, moved = false, false
+	local startMouse, startGoal
+	local function apply() target.Position = UDim2.new(sx, cur.X, sy, cur.Y) end
+	bind(target.InputBegan, function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragging, moved = true, false
+			startMouse = Vector2.new(i.Position.X, i.Position.Y)
+			startGoal = goal
+		end
+	end)
+	bind(UIS.InputChanged, function(i)
+		if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			local delta = Vector2.new(i.Position.X, i.Position.Y) - startMouse
+			if delta.Magnitude > 5 then moved = true end
+			if moved then goal = startGoal + delta end
+		end
+	end)
+	bind(UIS.InputEnded, function(i)
+		if dragging and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
+			dragging = false
+			if not moved and onClick then onClick() end
+		end
+	end)
+	bind(RS.RenderStepped, function(dt)
+		if cur ~= goal then
+			cur = cur:Lerp(goal, 1 - math.exp(-dt * 24))
+			if (goal - cur).Magnitude < 0.05 then cur = goal end
+			apply()
+		end
+	end)
+	function d.Get() return UDim2.new(sx, goal.X, sy, goal.Y) end
+	function d.Set(pos) sx, sy = pos.X.Scale, pos.Y.Scale; cur = Vector2.new(pos.X.Offset, pos.Y.Offset); goal = cur; apply() end
+	return d
+end
+
+-- ═══════════════════════════════════════════════════════
+-- VENTANA
+-- ═══════════════════════════════════════════════════════
+local W, H = 620, 480
+local main = new("CanvasGroup", {
+	Name = "Main", Size = UDim2.fromOffset(W, H),
+	Position = UDim2.fromScale(.5, .5), AnchorPoint = Vector2.new(.5, .5),
+	BackgroundColor3 = BG, BorderSizePixel = 0, GroupTransparency = 1, Active = true,
+}, gui)
+round(main, 26)
+local mainScale = new("UIScale", {Scale = .88}, main)
+local border = stroke(main, Color3.new(1, 1, 1), 2, .05)
+local bgrad = new("UIGradient", {Rotation = 0, Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, RED), ColorSequenceKeypoint.new(.25, BG),
+	ColorSequenceKeypoint.new(.5, EMBER), ColorSequenceKeypoint.new(.75, BG),
+	ColorSequenceKeypoint.new(1, RED)}}, border)
+new("ImageLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Cfg.BgId, ScaleType = Enum.ScaleType.Crop, ImageTransparency = .2}, main)
+local shade = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0,0,0), BorderSizePixel = 0}, main)
+new("UIGradient", {Rotation = 0, Transparency = NumberSequence.new{
+	NumberSequenceKeypoint.new(0, .3), NumberSequenceKeypoint.new(1, .62)}}, shade)
+local fx = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true}, main)
+
+local bar = new("Frame", {Name = "Bar", Size = UDim2.new(1, 0, 0, 64), BackgroundColor3 = PANEL, BackgroundTransparency = .35, BorderSizePixel = 0, Active = true}, main)
+new("UIGradient", {Rotation = 90, Color = ColorSequence.new(PANEL2, BG)}, bar)
+local barLine = new("Frame", {Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = Color3.new(1,1,1), BorderSizePixel = 0}, bar)
+new("UIGradient", {Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.new(0,0,0)), ColorSequenceKeypoint.new(.1, RED2),
+	ColorSequenceKeypoint.new(.5, EMBER), ColorSequenceKeypoint.new(.9, RED2),
+	ColorSequenceKeypoint.new(1, Color3.new(0,0,0))}}, barLine)
+
+local logoBox = new("Frame", {Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(18, 10), BackgroundColor3 = RED, BorderSizePixel = 0}, bar)
+round(logoBox, 14); grad(logoBox, RED2, REDDARK); stroke(logoBox, EMBER, 2, .2)
+new("ImageLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Cfg.LogoId, ScaleType = Enum.ScaleType.Crop}, logoBox)
+round(logoBox:FindFirstChildOfClass("ImageLabel"), 14)
+
+local titleLbl = lbl(bar, Cfg.Title, 22, BONE, Enum.Font.GothamBlack, UDim2.fromOffset(74, 12), UDim2.fromOffset(220, 26))
+grad(titleLbl, BONE, EMBER_L, 0)
+lbl(bar, Cfg.Sub, 11, ASH, Enum.Font.GothamMedium, UDim2.fromOffset(75, 38), UDim2.fromOffset(220, 14))
+
+local online = new("Frame", {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -100, .5, 0), Size = UDim2.fromOffset(98, 28), BackgroundColor3 = SCALE, BackgroundTransparency = .3}, bar)
+round(online, 14); stroke(online, LINE, 1, .3)
+new("Frame", {Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(12, .5, -4), BackgroundColor3 = OK, BorderSizePixel = 0}, online)
+round(online:FindFirstChildOfClass("Frame"), 4)
+local countLbl = lbl(online, "0 online", 12, OK, Enum.Font.GothamBold, UDim2.fromOffset(28, 0), UDim2.new(1, -32, 1, 0))
+
+local function barBtn(text, x, hoverCol)
+	local b = new("TextButton", {Size = UDim2.fromOffset(34, 34), Position = UDim2.new(1, x, .5, -17), BackgroundColor3 = BTN_BG, Text = text, TextColor3 = BONE, Font = Enum.Font.GothamBold, TextSize = 16, AutoButtonColor = false}, bar)
+	round(b, 11)
+	local s = stroke(b, LINE, 1)
+	local sc = new("UIScale", {Scale = 1}, b)
+	b.MouseEnter:Connect(function() tw(b, .18, {BackgroundColor3 = hoverCol}); tw(s, .18, {Color = EMBER_L}) end)
+	b.MouseLeave:Connect(function() tw(b, .18, {BackgroundColor3 = BTN_BG}); tw(s, .18, {Color = LINE}); tw(sc, .15, {Scale = 1}) end)
+	b.MouseButton1Down:Connect(function() tw(sc, .1, {Scale = .9}) end)
+	b.MouseButton1Up:Connect(function() tw(sc, .15, {Scale = 1}, Enum.EasingStyle.Back) end)
+	return b
+end
+local closeBtn = barBtn("✕", -50, RED)
+local minBtn   = barBtn("–", -90, Color3.fromRGB(70, 62, 80))
+
+local body = new("Frame", {Size = UDim2.new(1, 0, 1, -64), Position = UDim2.fromOffset(0, 64), BackgroundTransparency = 1}, main)
+local side = new("Frame", {Size = UDim2.new(0, 176, 1, 0), BackgroundColor3 = PANEL, BackgroundTransparency = .4, BorderSizePixel = 0, Active = true}, body)
+new("UIGradient", {Rotation = 90, Color = ColorSequence.new(PANEL2, PANEL)}, side)
+new("Frame", {Size = UDim2.new(0, 1, 1, 0), Position = UDim2.new(1, -1, 0, 0), BackgroundColor3 = LINE, BackgroundTransparency = .3, BorderSizePixel = 0}, side)
+local ind = new("Frame", {Size = UDim2.new(1, -28, 0, 44), Position = UDim2.fromOffset(14, 18), BackgroundColor3 = RED, BorderSizePixel = 0}, side)
+round(ind, 14); grad(ind, RED2, REDDARK); stroke(ind, EMBER, 1.5, .4)
+lbl(side, "© TheDreikz", 11, Color3.fromRGB(110, 104, 118), Enum.Font.GothamMedium, UDim2.new(0, 0, 1, -34), UDim2.new(1, 0, 0, 16), Enum.TextXAlignment.Center)
+
+local content = new("Frame", {Size = UDim2.new(1, -176, 1, 0), Position = UDim2.fromOffset(176, 0), BackgroundTransparency = 1, ClipsDescendants = true}, body)
+local pages, tabs, order = {}, {}, {}
+local current
+
+local function newPage(name)
+	local holder = new("CanvasGroup", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false}, content)
+	local scroll = new("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = RED2, ScrollBarImageTransparency = .3,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.Never}, holder)
+	new("UIPadding", {PaddingTop = UDim.new(0, 20), PaddingBottom = UDim.new(0, 20), PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20)}, scroll)
+	new("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, scroll)
+	local i = #order + 1
+	order[i] = name
+	local page = {holder = holder, scroll = scroll, n = 0}
+	pages[name] = page
+	local t = new("TextButton", {Size = UDim2.new(1, -28, 0, 44), Position = UDim2.fromOffset(14, 18 + (i - 1) * 52), BackgroundTransparency = 1, Text = name, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ASH, Font = Enum.Font.GothamBold, TextSize = 14, AutoButtonColor = false}, side)
+	new("UIPadding", {PaddingLeft = UDim.new(0, 18)}, t)
+	tabs[name] = t
+	t.MouseEnter:Connect(function() if current ~= name then tw(t, .15, {TextColor3 = Color3.fromRGB(210, 203, 218)}) end end)
+	t.MouseLeave:Connect(function() if current ~= name then tw(t, .15, {TextColor3 = ASH}) end end)
+	t.MouseButton1Click:Connect(function() _G.__dzSwitch(name) end)
+	return page
+end
+
+local switchId = 0
+local function switchTo(name)
+	if current == name then return end
+	local prev = current; current = name; switchId += 1
+	local id = switchId; local idx = table.find(order, name)
+	tw(ind, .45, {Position = UDim2.fromOffset(14, 18 + (idx - 1) * 52)}, Enum.EasingStyle.Back)
+	for n, t in pairs(tabs) do tw(t, .25, {TextColor3 = (n == name) and BONE or ASH}) end
+	if prev then
+		local o = pages[prev].holder
+		tw(o, .15, {GroupTransparency = 1})
+		task.delay(.16, function() if current ~= prev then o.Visible = false end end)
+	end
+	local p = pages[name].holder
+	task.delay(prev and .12 or 0, function()
+		if id ~= switchId then return end
+		p.Position = UDim2.fromOffset(0, 14); p.GroupTransparency = 1; p.Visible = true
+		tw(p, .45, {Position = UDim2.fromOffset(0, 0), GroupTransparency = 0})
+	end)
+end
+_G.__dzSwitch = switchTo
+
+local function row(page, h)
+	page.n += 1
+	local r = new("Frame", {Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = SCALE, BackgroundTransparency = .25, BorderSizePixel = 0, LayoutOrder = page.n}, page.scroll)
+	round(r, 16)
+	local s = stroke(r, LINE, 1, .2)
+	r.MouseEnter:Connect(function() tw(r, .2, {BackgroundTransparency = .12}); tw(s, .2, {Color = Color3.fromRGB(80, 72, 90)}) end)
+	r.MouseLeave:Connect(function() tw(r, .2, {BackgroundTransparency = .25}); tw(s, .2, {Color = LINE}) end)
+	return r
+end
+
+local function addToggle(page, name, sub, default, cb)
+	local r = row(page, 60)
+	local state = default
+	lbl(r, name, 14, BONE, Enum.Font.GothamBold, UDim2.fromOffset(20, 12), UDim2.new(1, -110, 0, 18))
+	lbl(r, sub, 11, ASH, Enum.Font.Gotham, UDim2.fromOffset(20, 32), UDim2.new(1, -110, 0, 14))
+	local pill = new("TextButton", {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -18, .5, 0), Size = UDim2.fromOffset(48, 26), Text = "", AutoButtonColor = false, BackgroundColor3 = state and RED or OFFCOL}, r)
+	round(pill, 13)
+	local ps = stroke(pill, state and RED2 or LINE, 1)
+	local knob = new("Frame", {Size = UDim2.fromOffset(20, 20), Position = state and UDim2.fromOffset(25, 3) or UDim2.fromOffset(3, 3), BackgroundColor3 = state and Color3.new(1,1,1) or ASH, BorderSizePixel = 0}, pill)
+	round(knob, 10)
+	pill.MouseButton1Click:Connect(function()
+		state = not state
+		tw(pill, .25, {BackgroundColor3 = state and RED or OFFCOL})
+		tw(ps, .25, {Color = state and RED2 or LINE})
+		tw(knob, .3, {Position = state and UDim2.fromOffset(25, 3) or UDim2.fromOffset(3, 3), BackgroundColor3 = state and Color3.new(1,1,1) or ASH}, Enum.EasingStyle.Back)
+		if cb then cb(state) end
+	end)
+end
+
+local function addSlider(page, name, min, max, default, cb)
+	local r = row(page, 68)
+	lbl(r, name, 14, BONE, Enum.Font.GothamBold, UDim2.fromOffset(20, 12), UDim2.new(1, -110, 0, 18))
+	local val = lbl(r, tostring(default), 13, EMBER, Enum.Font.GothamBold, UDim2.new(1, -84, 0, 12), UDim2.fromOffset(64, 18), Enum.TextXAlignment.Right)
+	local track = new("Frame", {Size = UDim2.new(1, -40, 0, 6), Position = UDim2.fromOffset(20, 47), BackgroundColor3 = OFFCOL, BorderSizePixel = 0}, r)
+	round(track, 3)
+	local f0 = (default - min) / (max - min)
+	local fill = new("Frame", {Size = UDim2.fromScale(f0, 1), BackgroundColor3 = RED2, BorderSizePixel = 0}, track)
+	round(fill, 3); grad(fill, RED2, EMBER, 0)
+	local knob = new("Frame", {Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(f0, 0, .5, 0), BackgroundColor3 = BONE, BorderSizePixel = 0}, track)
+	round(knob, 8); stroke(knob, RED2, 2.5)
+	local drag = false
+	local function set(x)
+		local f = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+		local v = math.floor(min + (max - min) * f + .5)
+		fill.Size = UDim2.fromScale(f, 1); knob.Position = UDim2.new(f, 0, .5, 0); val.Text = tostring(v)
+		if cb then cb(v) end
+	end
+	track.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = true; set(i.Position.X) end end)
+	bind(UIS.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
+	bind(UIS.InputChanged, function(i) if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then set(i.Position.X) end end)
+end
+
+local function addButton(page, text, cb, accentCol)
+	accentCol = accentCol or EMBER
+	page.n += 1
+	local b = new("TextButton", {
+		Size = UDim2.new(1, 0, 0, 50),
+		BackgroundColor3 = BTN_BG,
+		BackgroundTransparency = 0,
+		Text = text,
+		TextColor3 = BONE,
+		TextStrokeColor3 = Color3.new(0, 0, 0),
+		TextStrokeTransparency = 0.2,
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+		AutoButtonColor = false,
+		LayoutOrder = page.n
+	}, page.scroll)
+	round(b, 14)
+	local bs = stroke(b, LINE, 1.5, 0.05)
+	b.MouseEnter:Connect(function() tw(b, .15, {BackgroundColor3 = BTN_HOVER}); tw(bs, .15, {Color = accentCol}) end)
+	b.MouseLeave:Connect(function() tw(b, .15, {BackgroundColor3 = BTN_BG}); tw(bs, .15, {Color = LINE}) end)
+	b.MouseButton1Click:Connect(function() cb(b) end)
+	return b
+end
+
+local function addLink(page, o)
+	local r = row(page, 84)
+	local ic = new("Frame", {Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(18, 18), BackgroundColor3 = o.c1, BorderSizePixel = 0}, r)
+	round(ic, 14); grad(ic, o.c1, o.c2, 45)
+	lbl(ic, o.icon, 22, Color3.new(1,1,1), Enum.Font.GothamBold, UDim2.new(), UDim2.fromScale(1, 1), Enum.TextXAlignment.Center)
+	lbl(r, o.name, 15, BONE, Enum.Font.GothamBold, UDim2.fromOffset(78, 16), UDim2.new(1, -190, 0, 20))
+	local btn = new("TextButton", {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -16, .5, 0), Size = UDim2.fromOffset(88, 36), BackgroundColor3 = BTN_BG, Text = "Copiar", TextColor3 = BONE, Font = Enum.Font.GothamBold, TextSize = 13, AutoButtonColor = false}, r)
+	round(btn, 12)
+	stroke(btn, o.c1, 1.5, 0.05)
+	local busy = false
+	btn.MouseButton1Click:Connect(function()
+		if busy then return end
+		busy = true
+		local ok = false
+		if setclip then ok = pcall(setclip, o.url) end
+		if ok then btn.Text = "¡Copiado!"; tw(btn, .2, {BackgroundColor3 = Color3.fromRGB(16, 48, 32)}) else btn.Text = o.url end
+		task.delay(2, function() btn.Text = "Copiar"; tw(btn, .3, {BackgroundColor3 = BTN_BG}); busy = false end)
+	end)
+end
+
+local function addFooter(page, text)
+	page.n += 1
+	local t = lbl(page.scroll, text, 11, Color3.fromRGB(120, 113, 128), Enum.Font.Gotham, UDim2.new(), UDim2.new(1, 0, 0, 44), Enum.TextXAlignment.Center)
+	t.TextWrapped = true; t.LayoutOrder = page.n
+end
+
+-- ═══════════════════════════════════════════════════════
+-- ROLES (Detección simple y estable)
+-- ═══════════════════════════════════════════════════════
+local function hasTool(player, toolName)
+	local char = player.Character
+	if char and char:FindFirstChild(toolName) then return true end
+	local bp = player:FindFirstChild("Backpack")
+	if bp then
+		if bp:FindFirstChild(toolName) then return true end
+		local toys = bp:FindFirstChild("Toys")
+		if toys and toys:FindFirstChild(toolName) then return true end
+	end
+	return false
+end
+
+local function getRole(player)
+	if not player or player == LP then return nil end
+	if hasTool(player, "Knife") then return "Murderer" end
+	if hasTool(player, "Gun") or hasTool(player, "Revolver") then return "Sheriff" end
+	return "Innocent"
+end
+
+local ROLE_COLORS = { Murderer = RED2, Sheriff = BLUE, Innocent = GREEN }
+
+-- ═══════════════════════════════════════════════════════
+-- HOLOGRAMA CUADRÍCULA LIMPIO + ESP (Sin rayitas ni líneas)
+-- ═══════════════════════════════════════════════════════
+local espEnabled = true
+local holoGridEnabled = true
+local gunEspEnabled = true
+local trapEspEnabled = false
+local nameEspEnabled = true
+local highlights = {}
+local nameTags = {}
+local holoFrames = {}
+local gunEspHighlight = nil
+local gunEspBillboard = nil
+local trapEspFolder = new("Folder", {Name = "DreikzTrapESP"}, game:GetService("CoreGui"))
+
+local function clearHoloForPlayer(player)
+	local hf = holoFrames[player]
+	if hf then
+		if hf.gridGui then pcall(function() hf.gridGui:Destroy() end) end
+		if hf.boxAdorn then pcall(function() hf.boxAdorn:Destroy() end) end
+		holoFrames[player] = nil
+	end
+end
+
+local function ensureHoloForPlayer(player, col)
+	if holoFrames[player] then return holoFrames[player] end
+
+	local boxAdorn = Instance.new("BoxHandleAdornment")
+	boxAdorn.Name = "DreikzHoloBox"
+	boxAdorn.Color3 = col
+	boxAdorn.Transparency = 0.86
+	boxAdorn.ZIndex = 3
+	boxAdorn.AlwaysOnTop = true
+	boxAdorn.Parent = game:GetService("CoreGui")
+
+	local gridGui = Instance.new("BillboardGui")
+	gridGui.Name = "DreikzHoloGrid"
+	gridGui.Size = UDim2.fromOffset(72, 104)
+	gridGui.AlwaysOnTop = true
+	gridGui.Parent = game:GetService("CoreGui")
+
+	local outer = Instance.new("Frame")
+	outer.Size = UDim2.fromScale(1, 1)
+	outer.BackgroundColor3 = col
+	outer.BackgroundTransparency = 0.93
+	outer.BorderSizePixel = 0
+	outer.Parent = gridGui
+
+	local oStroke = Instance.new("UIStroke")
+	oStroke.Name = "OuterStroke"
+	oStroke.Color = col
+	oStroke.Thickness = 1.3
+	oStroke.Transparency = 0.25
+	oStroke.Parent = outer
+
+	for r = 1, 4 do
+		local hLine = Instance.new("Frame")
+		hLine.Name = "HGrid"
+		hLine.Size = UDim2.new(1, 0, 0, 1)
+		hLine.Position = UDim2.fromScale(0, r / 5)
+		hLine.BackgroundColor3 = col
+		hLine.BackgroundTransparency = 0.6
+		hLine.BorderSizePixel = 0
+		hLine.Parent = outer
+	end
+	for c = 1, 3 do
+		local vLine = Instance.new("Frame")
+		vLine.Name = "VGrid"
+		vLine.Size = UDim2.new(0, 1, 1, 0)
+		vLine.Position = UDim2.fromScale(c / 4, 0)
+		vLine.BackgroundColor3 = col
+		vLine.BackgroundTransparency = 0.6
+		vLine.BorderSizePixel = 0
+		vLine.Parent = outer
+	end
+
+	local entry = { boxAdorn = boxAdorn, gridGui = gridGui, outer = outer, oStroke = oStroke }
+	holoFrames[player] = entry
+	return entry
+end
+
+local function removeNameTag(player)
+	local tag = nameTags[player]
+	if tag then pcall(function() tag:Destroy() end) end
+	nameTags[player] = nil
+end
+
+local function createNameTag(player)
+	if player == LP or nameTags[player] then return end
+	local bg = Instance.new("BillboardGui")
+	bg.Name = "DreikzNameTag"
+	bg.Size = UDim2.fromOffset(170, 34)
+	bg.StudsOffset = Vector3.new(0, 3.2, 0)
+	bg.AlwaysOnTop = true
+	bg.Enabled = false
+	bg.Parent = game:GetService("CoreGui")
+
+	local tl = Instance.new("TextLabel")
+	tl.Size = UDim2.fromScale(1, 1)
+	tl.BackgroundTransparency = 1
+	tl.Font = Enum.Font.GothamBold
+	tl.TextSize = 13
+	tl.TextColor3 = BONE
+	tl.TextStrokeTransparency = 0.25
+	tl.TextStrokeColor3 = Color3.new(0, 0, 0)
+	tl.TextWrapped = true
+	tl.Parent = bg
+
+	nameTags[player] = bg
+end
+
+local function removeESP(player)
+	local h = highlights[player]; if h then h:Destroy() end; highlights[player] = nil
+	removeNameTag(player)
+	clearHoloForPlayer(player)
+end
+
+local function createESP(player)
+	if player == LP or highlights[player] then return end
+	local h = Instance.new("Highlight")
+	h.Name = "DreikzESP"
+	h.FillColor = GREEN; h.OutlineColor = GREEN
+	h.FillTransparency = 0.65; h.OutlineTransparency = 0
+	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop; h.Enabled = false
+	h.Parent = game:GetService("CoreGui")
+	highlights[player] = h
+	createNameTag(player)
+	ensureHoloForPlayer(player, GREEN)
+end
+
+local function clearGunESP()
+	if gunEspHighlight then pcall(function() gunEspHighlight:Destroy() end); gunEspHighlight = nil end
+	if gunEspBillboard then pcall(function() gunEspBillboard:Destroy() end); gunEspBillboard = nil end
+end
+
+local function findDroppedGunForESP()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj.Name == "GunDrop" or (obj.Name == "Gun" and obj:IsA("Tool")) then
+			if obj.Parent == workspace or (obj.Parent and obj.Parent:IsA("Model") and not Players:GetPlayerFromCharacter(obj.Parent)) then
+				return obj
+			end
+		end
+	end
+	return nil
+end
+
+local function updateGunESP()
+	if not gunEspEnabled then
+		clearGunESP()
+		return
+	end
+	local gun = findDroppedGunForESP()
+	if not gun then
+		clearGunESP()
+		return
+	end
+	local adorneePart = gun:IsA("BasePart") and gun or gun:FindFirstChild("Handle") or gun:FindFirstChildWhichIsA("BasePart", true)
+	if not adorneePart then
+		clearGunESP()
+		return
+	end
+
+	if not gunEspHighlight or not gunEspHighlight.Parent then
+		gunEspHighlight = Instance.new("Highlight")
+		gunEspHighlight.Name = "DreikzGunESP"
+		gunEspHighlight.FillColor = GOLD
+		gunEspHighlight.OutlineColor = EMBER_L
+		gunEspHighlight.FillTransparency = 0.35
+		gunEspHighlight.OutlineTransparency = 0
+		gunEspHighlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		gunEspHighlight.Parent = game:GetService("CoreGui")
+	end
+	gunEspHighlight.Adornee = gun:IsA("Model") or gun:IsA("Tool") and gun or adorneePart
+	gunEspHighlight.Enabled = true
+
+	if not gunEspBillboard or not gunEspBillboard.Parent then
+		gunEspBillboard = Instance.new("BillboardGui")
+		gunEspBillboard.Name = "DreikzGunTag"
+		gunEspBillboard.Size = UDim2.fromOffset(140, 26)
+		gunEspBillboard.StudsOffset = Vector3.new(0, 2.2, 0)
+		gunEspBillboard.AlwaysOnTop = true
+		gunEspBillboard.Parent = game:GetService("CoreGui")
+
+		local lblGun = Instance.new("TextLabel")
+		lblGun.Name = "Tag"
+		lblGun.Size = UDim2.fromScale(1, 1)
+		lblGun.BackgroundTransparency = 1
+		lblGun.Font = Enum.Font.GothamBold
+		lblGun.TextSize = 13
+		lblGun.TextColor3 = GOLD
+		lblGun.TextStrokeTransparency = 0.2
+		lblGun.TextStrokeColor3 = Color3.new(0, 0, 0)
+		lblGun.Text = "🔫 GUN DROP"
+		lblGun.Parent = gunEspBillboard
+	end
+	gunEspBillboard.Adornee = adorneePart
+	gunEspBillboard.Enabled = true
+	local tagLbl = gunEspBillboard:FindFirstChild("Tag")
+	if tagLbl and tagLbl:IsA("TextLabel") then
+		local myHrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+		local dist = myHrp and math.floor((adorneePart.Position - myHrp.Position).Magnitude) or 0
+		tagLbl.Text = string.format("🔫 GUN [%dm]", dist)
+	end
+end
+
+local function updateTrapESP()
+	for _, child in ipairs(trapEspFolder:GetChildren()) do
+		child:Destroy()
+	end
+	if not trapEspEnabled then return end
+	local myHrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		local n = string.lower(obj.Name)
+		if (string.find(n, "trap", 1, true) or string.find(n, "bear", 1, true)) and (obj:IsA("BasePart") or obj:IsA("Model")) then
+			local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart", true)
+			if p and p.Position.Magnitude < 2500 then
+				local box = Instance.new("BoxHandleAdornment")
+				box.Name = "TrapAdorn"
+				box.Adornee = p
+				box.Size = p.Size + Vector3.new(0.4, 0.4, 0.4)
+				box.Color3 = PURPLE
+				box.Transparency = 0.45
+				box.AlwaysOnTop = true
+				box.ZIndex = 5
+				box.Parent = trapEspFolder
+
+				local bb = Instance.new("BillboardGui")
+				bb.Size = UDim2.fromOffset(120, 22)
+				bb.StudsOffset = Vector3.new(0, 2, 0)
+				bb.AlwaysOnTop = true
+				bb.Adornee = p
+				bb.Parent = trapEspFolder
+
+				local tl = Instance.new("TextLabel")
+				tl.Size = UDim2.fromScale(1, 1)
+				tl.BackgroundTransparency = 1
+				tl.Font = Enum.Font.GothamBold
+				tl.TextSize = 12
+				tl.TextColor3 = PURPLE
+				tl.TextStrokeTransparency = 0.2
+				tl.TextStrokeColor3 = Color3.new(0, 0, 0)
+				local dist = myHrp and math.floor((p.Position - myHrp.Position).Magnitude) or 0
+				tl.Text = string.format("🪤 TRAP [%dm]", dist)
+				tl.Parent = bb
+			end
+		end
+	end
+end
+
+local function updateESP()
+	local myHrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+	for player, h in pairs(highlights) do
+		local tag = nameTags[player]
+		local holo = holoFrames[player]
+		if not player.Parent then 
+			h:Destroy(); highlights[player] = nil
+			removeNameTag(player)
+			clearHoloForPlayer(player)
+		elseif player == LP then
+			h.Enabled = false
+			if tag then tag.Enabled = false end
+			if holo then
+				holo.boxAdorn.Adornee = nil
+				holo.gridGui.Enabled = false
+			end
+		else
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local head = char and char:FindFirstChild("Head")
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if char and hum and hum.Health > 0 and (hrp or head) then
+				local role = getRole(player)
+				local col = ROLE_COLORS[role] or GREEN
+				h.Adornee = char; h.Enabled = espEnabled
+				h.FillColor = col; h.OutlineColor = col
+
+				if tag then
+					if not tag.Parent then createNameTag(player); tag = nameTags[player] end
+					tag.Adornee = head or hrp
+					tag.Enabled = nameEspEnabled
+					local tl = tag:FindFirstChildOfClass("TextLabel")
+					if tl then
+						local dist = (myHrp and (hrp or head)) and math.floor(((hrp or head).Position - myHrp.Position).Magnitude) or 0
+						local roleTag = role == "Murderer" and "[MURDER]" or (role == "Sheriff" and "[SHERIFF]" or "[INOC]")
+						tl.TextColor3 = col
+						tl.Text = string.format("%s %s (%dm)", roleTag, player.DisplayName, dist)
+					end
+				end
+
+				if not holo then holo = ensureHoloForPlayer(player, col) end
+				if holo then
+					holo.boxAdorn.Color3 = col
+					holo.boxAdorn.Adornee = hrp or head
+					holo.boxAdorn.Size = hrp and Vector3.new(4.0, 5.2, 2.4) or Vector3.new(2.0, 2.0, 2.0)
+					holo.boxAdorn.Visible = holoGridEnabled
+
+					holo.gridGui.Adornee = hrp or head
+					holo.gridGui.Enabled = holoGridEnabled
+					holo.outer.BackgroundColor3 = col
+					holo.oStroke.Color = col
+					for _, child in ipairs(holo.outer:GetChildren()) do
+						if child:IsA("Frame") and (child.Name == "HGrid" or child.Name == "VGrid") then
+							child.BackgroundColor3 = col
+						end
+					end
+				end
+			else
+				h.Enabled = false
+				if tag then tag.Enabled = false end
+				if holo then
+					holo.boxAdorn.Adornee = nil
+					holo.gridGui.Enabled = false
+				end
+			end
+		end
+	end
+	pcall(updateGunESP)
+	pcall(updateTrapESP)
+end
+
+Players.PlayerAdded:Connect(function(p)
+	createESP(p)
+	p.CharacterAdded:Connect(function(c) task.wait(0.5); if highlights[p] then highlights[p].Adornee = c end end)
+end)
+Players.PlayerRemoving:Connect(removeESP)
+for _, p in pairs(Players:GetPlayers()) do if p ~= LP then createESP(p) end end
+
+-- ═══════════════════════════════════════════════════════
+-- AIMBOT AGRESIVO AL MURDERER (Apunta, acerca si hay cuchillo y dispara/golpea directo)
+-- ═══════════════════════════════════════════════════════
+local killEnabled = true
+local autoShootEnabled = false
+local aimLockEnabled = false
+local targetMode = "Murderer" -- Por defecto apunta directo al Murderer
+local myRole = nil
+local aimTargetRole = "Murderer"
+
+local function resolveTargetRole()
+	myRole = getRole(LP)
+	if targetMode == "Murderer" then return "Murderer" end
+	if targetMode == "Sheriff" then return "Sheriff" end
+	if targetMode == "Closest" then return nil end
+	if myRole == "Murderer" then return "Sheriff" else return "Murderer" end
+end
+
+task.spawn(function()
+	while gui.Parent do
+		task.wait(0.4)
+		pcall(function()
+			aimTargetRole = resolveTargetRole()
+		end)
+	end
+end)
+
+local function isPlayerAliveTarget(p)
+	if not p or p == LP or not p.Character then return false end
+	local hum = p.Character:FindFirstChildOfClass("Humanoid")
+	local part = p.Character:FindFirstChild("HumanoidRootPart") or p.Character:FindFirstChild("Head")
+	if not hum or hum.Health <= 0 or not part then return false end
+	if p:GetAttribute("Alive") == false then return false end
+	return true
+end
+
+local function getMurdererCharacter()
+	for _, p in ipairs(Players:GetPlayers()) do
+		if isPlayerAliveTarget(p) and getRole(p) == "Murderer" then
+			return p.Character
+		end
+	end
+	return nil
+end
+
+local function getKillTarget()
+	local murdChar = getMurdererCharacter()
+	if targetMode == "Murderer" then
+		return murdChar
+	end
+	if targetMode == "Auto" and murdChar then
+		return murdChar
+	end
+
+	local desiredRole = resolveTargetRole()
+	local best, bestDist = nil, math.huge
+	for _, p in ipairs(Players:GetPlayers()) do
+		if isPlayerAliveTarget(p) then
+			local aimPart = p.Character:FindFirstChild("HumanoidRootPart") or p.Character:FindFirstChild("Head")
+			local pRole = getRole(p)
+			if not desiredRole or pRole == desiredRole then
+				local dist = (aimPart.Position - Cam.CFrame.Position).Magnitude
+				if dist < bestDist then bestDist = dist; best = p.Character end
+			end
+		end
+	end
+	return best or murdChar
+end
+
+local function getBestAimPart(targetChar)
+	if not targetChar then return nil end
+	return targetChar:FindFirstChild("HumanoidRootPart")
+		or targetChar:FindFirstChild("UpperTorso")
+		or targetChar:FindFirstChild("Torso")
+		or targetChar:FindFirstChild("Head")
+end
+
+local function getEquippedOrStoredWeapon(char)
+	local gun = char and (char:FindFirstChild("Gun") or char:FindFirstChild("Revolver"))
+	local knife = char and char:FindFirstChild("Knife")
+	if not gun or not knife then
+		local bp = LP:FindFirstChild("Backpack")
+		if bp then
+			if not gun then gun = bp:FindFirstChild("Gun") or bp:FindFirstChild("Revolver") end
+			local toys = bp:FindFirstChild("Toys")
+			if not gun and toys then gun = toys:FindFirstChild("Gun") or toys:FindFirstChild("Revolver") end
+			if not knife then knife = bp:FindFirstChild("Knife") end
+		end
+	end
+	return gun, knife
+end
+
+local function aimDirectlyAtPosition(worldPos)
+	local camPos = Cam.CFrame.Position
+	local lookDir = (worldPos - camPos).Magnitude > 0.001 and (worldPos - camPos).Unit or Vector3.new(0, 0, -1)
+	Cam.CameraType = Enum.CameraType.Custom
+	Cam.CFrame = CFrame.lookAt(camPos, worldPos)
+
+	local char = LP.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		local flatGoal = Vector3.new(worldPos.X, hrp.Position.Y, worldPos.Z)
+		if (flatGoal - hrp.Position).Magnitude > 0.05 then
+			hrp.CFrame = CFrame.lookAt(hrp.Position, flatGoal)
+		end
+	end
+	return lookDir
+end
+
+local function ensureToolEquipped(hum, char, tool)
+	if not tool or not hum or not char then return false end
+	if tool.Parent == char then return true end
+	pcall(function() hum:EquipTool(tool) end)
+	task.wait(0.03)
+	if tool.Parent ~= char then
+		pcall(function() tool.Parent = char end)
+		task.wait(0.03)
+	end
+	return tool.Parent == char
+end
+
+local function fireToolAtTarget(weaponTool, targetChar, aimPart)
+	if not weaponTool or not aimPart then return end
+	local char = LP.Character
+	local myHrp = char and char:FindFirstChild("HumanoidRootPart")
+	local handle = weaponTool:FindFirstChild("Handle") or weaponTool:FindFirstChildWhichIsA("BasePart", true)
+
+	for step = 1, 4 do
+		local curPart = targetChar:FindFirstChild("HumanoidRootPart") or targetChar:FindFirstChild("Head") or aimPart
+		local targetPos = curPart and curPart.Position or aimPart.Position
+		aimDirectlyAtPosition(targetPos)
+
+		-- Activar herramienta directa y con input simulado
+		pcall(function()
+			if weaponTool.Activate then
+				weaponTool:Activate()
+			end
+		end)
+
+		pcall(function()
+			local screenPt, onScreen = Cam:WorldToViewportPoint(targetPos)
+			local clickX = onScreen and screenPt.X or (Cam.ViewportSize.X * 0.5)
+			local clickY = onScreen and screenPt.Y or (Cam.ViewportSize.Y * 0.5)
+			if typeof(mouse1click) == "function" then
+				mouse1click()
+			elseif VirtualInputManager then
+				VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+				task.wait(0.01)
+				VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+			end
+		end)
+
+		-- Contacto directo con partes del objetivo para cuchillo o hitboxes cercanas
+		if myHrp and curPart then
+			pcall(function()
+				if firetouchinterest then
+					firetouchinterest(myHrp, curPart, 0)
+					if handle then firetouchinterest(handle, curPart, 0) end
+					for _, tPart in ipairs(targetChar:GetChildren()) do
+						if tPart:IsA("BasePart") then
+							firetouchinterest(myHrp, tPart, 0)
+							if handle then firetouchinterest(handle, tPart, 0) end
+						end
+					end
+					task.wait(0.015)
+					firetouchinterest(myHrp, curPart, 1)
+					if handle then firetouchinterest(handle, curPart, 1) end
+					for _, tPart in ipairs(targetChar:GetChildren()) do
+						if tPart:IsA("BasePart") then
+							firetouchinterest(myHrp, tPart, 1)
+							if handle then firetouchinterest(handle, tPart, 1) end
+						end
+					end
+				end
+			end)
+		end
+
+		-- Disparar eventos remotos del arma con posición, CFrame y parte objetivo
+		for _, obj in ipairs(weaponTool:GetDescendants()) do
+			if obj:IsA("RemoteEvent") then
+				pcall(function() obj:FireServer(targetPos, curPart) end)
+				pcall(function() obj:FireServer(curPart.CFrame, curPart) end)
+				pcall(function() obj:FireServer(curPart) end)
+				pcall(function() obj:FireServer(targetPos) end)
+			elseif obj:IsA("RemoteFunction") then
+				pcall(function() obj:InvokeServer(targetPos, curPart) end)
+				pcall(function() obj:InvokeServer(curPart) end)
+			end
+		end
+
+		task.wait(0.025)
+	end
+end
+
+local function executeKill(target)
+	if not target then return false end
+	local aimPart = getBestAimPart(target)
+	if not aimPart then return false end
+	local char = LP.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not char or not hum or hum.Health <= 0 then return false end
+	local myHrp = char:FindFirstChild("HumanoidRootPart")
+
+	aimDirectlyAtPosition(aimPart.Position)
+	local gun, knife = getEquippedOrStoredWeapon(char)
+
+	if gun then
+		ensureToolEquipped(hum, char, gun)
+		fireToolAtTarget(gun, target, aimPart)
+		return true
+	elseif knife then
+		ensureToolEquipped(hum, char, knife)
+		local prevCF = myHrp and myHrp.CFrame or nil
+		if myHrp then
+			local strikePos = aimPart.Position - (aimPart.CFrame.LookVector * 1.4) + Vector3.new(0, 0.2, 0)
+			pcall(function()
+				myHrp.CFrame = CFrame.lookAt(strikePos, Vector3.new(aimPart.Position.X, strikePos.Y, aimPart.Position.Z))
+			end)
+			task.wait(0.02)
+		end
+		fireToolAtTarget(knife, target, aimPart)
+		if prevCF and myHrp and myHrp.Parent and not aimLockEnabled then
+			pcall(function() myHrp.CFrame = prevCF end)
+		end
+		return true
+	end
+
+	return false
+end
+
+local killCooldown = false
+local function triggerKillAction()
+	if killCooldown then return end
+	killCooldown = true
+	tw(killScale, .1, {Scale = .85})
+	killLabel.Text = "..."
+	task.spawn(function()
+		local target = getKillTarget()
+		local fired = target and executeKill(target)
+		if fired then
+			killLabel.Text = "HIT ✓"
+			tw(killStroke, .2, {Color = OK})
+		else
+			killLabel.Text = "NO MURD"
+			tw(killStroke, .2, {Color = RED2})
+		end
+		task.wait(0.28)
+		killLabel.Text = "Shoot Murd"
+		tw(killStroke, .3, {Color = Color3.fromRGB(0, 200, 255)})
+		tw(killScale, .15, {Scale = 1})
+		task.wait(0.1)
+		killCooldown = false
+	end)
+end
+
+killBtn.MouseButton1Click:Connect(triggerKillAction)
+
+-- ═══════════════════════════════════════════════════════
+-- RECOGER ARMA + AUTO GRAB GUN
+-- ═══════════════════════════════════════════════════════
+local autoGrabGun = false
+
+local function findDroppedGun()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj.Name == "GunDrop" or (obj.Name == "Gun" and obj:IsA("Tool")) then
+			if obj.Parent == workspace or (obj.Parent and obj.Parent:IsA("Model") and not Players:GetPlayerFromCharacter(obj.Parent)) then
+				return obj
+			end
+		end
+	end
+	return nil
+end
+
+local function grabDroppedGunOnce(gun)
+	gun = gun or findDroppedGun()
+	if not gun then return false end
+	local char = LP.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local handle = gun:IsA("BasePart") and gun or gun:FindFirstChild("Handle") or gun:FindFirstChildWhichIsA("BasePart", true)
+	if hrp and handle then
+		local prevCF = hrp.CFrame
+		pcall(function() hrp.CFrame = handle.CFrame + Vector3.new(0, 1.5, 0) end)
+		task.wait(0.08)
+		if firetouchinterest then
+			pcall(function()
+				firetouchinterest(hrp, handle, 0)
+				task.wait(0.02)
+				firetouchinterest(hrp, handle, 1)
+			end)
+		end
+		if gun:IsA("Tool") then
+			pcall(function() gun.Parent = char end)
+		end
+		task.wait(0.06)
+		if not autoCoin and hrp.Parent then
+			pcall(function() hrp.CFrame = prevCF end)
+		end
+		return true
+	end
+	return false
+end
+
+local pickupCooldown = false
+pickupBtn.MouseButton1Click:Connect(function()
+	if pickupCooldown then return end
+	pickupCooldown = true
+	tw(pickupScale, .1, {Scale = .85})
+	task.spawn(function()
+		local gun = findDroppedGun()
+		local okGrab = gun and grabDroppedGunOnce(gun)
+		if okGrab then
+			pickText.Text = "✓"
+			tw(pickupStroke, .2, {Color = OK})
+			task.wait(0.7)
+			pickText.Text = "Grab Gun"
+			tw(pickupStroke, .3, {Color = Color3.fromRGB(100, 255, 100)})
+		else
+			pickText.Text = "No Gun"
+			tw(pickupStroke, .2, {Color = RED2})
+			task.wait(0.7)
+			pickText.Text = "Grab Gun"
+			tw(pickupStroke, .3, {Color = Color3.fromRGB(100, 255, 100)})
+		end
+		tw(pickupScale, .15, {Scale = 1})
+		task.wait(0.3)
+		pickupCooldown = false
+	end)
+end)
+
+-- ═══════════════════════════════════════════════════════
+-- AUTO-FARM (Mejorado: Monedas + Auto-Grab Gun + Anti-AFK + Stats)
+-- ═══════════════════════════════════════════════════════
+local autoCoin = false
+local farmMode = "SmartWalk" -- "SmartWalk", "TweenTP", "InstantTP"
+local farmSpeed = 0.3
+local coinsCollectedSession = 0
+local isFarming = false
+
+local function isValidCoin(obj)
+	if not obj or not obj.Parent then return false end
+	if not obj:IsA("BasePart") then return false end
+	if obj:GetAttribute("Collected") == true then return false end
+	if obj.Name == "Coin_Server" or obj.Name == "Coin" or string.find(string.lower(obj.Name), "coin", 1, true) then
+		if obj.Transparency < 0.95 then
+			return true
+		end
+	end
+	return false
+end
+
+local function findClosestCoin(hrpPos)
+	local closestCoin, closestDist = nil, math.huge
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if isValidCoin(obj) then
+			local dist = (obj.Position - hrpPos).Magnitude
+			if dist < closestDist and dist < 2500 then
+				closestDist = dist
+				closestCoin = obj
+			end
+		end
+	end
+	return closestCoin, closestDist
+end
+
+local function collectCoins()
+	if not autoCoin or isFarming then return end
+	local char = LP.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hrp or not hum or hum.Health <= 0 then return end
+
+	if autoGrabGun then
+		local dropped = findDroppedGun()
+		if dropped then
+			isFarming = true
+			grabDroppedGunOnce(dropped)
+			isFarming = false
+			return
+		end
+	end
+
+	local closestCoin, closestDist = findClosestCoin(hrp.Position)
+	if not closestCoin then return end
+
+	isFarming = true
+	local targetPos = closestCoin.Position
+
+	if farmMode == "InstantTP" then
+		pcall(function() hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 1.5, 0)) end)
+	elseif farmMode == "TweenTP" then
+		local dist = (targetPos - hrp.Position).Magnitude
+		local dur = math.clamp(dist / 85, 0.05, 0.55)
+		local tween = TS:Create(hrp, TweenInfo.new(dur, Enum.EasingStyle.Linear), {CFrame = CFrame.new(targetPos + Vector3.new(0, 1.5, 0))})
+		tween:Play()
+		local t0 = tick()
+		while tween.PlaybackState == Enum.PlaybackState.Playing and tick() - t0 < dur + 0.1 do
+			if not autoCoin then tween:Cancel(); break end
+			task.wait(0.03)
+		end
+	else
+		local prevSpeed = hum.WalkSpeed
+		hum.WalkSpeed = math.max(speedEnabled and speedValue or 16, 65)
+		hum:MoveTo(targetPos)
+		local startTime = tick()
+		while (closestCoin.Position - hrp.Position).Magnitude > 4.5 and tick() - startTime < 2.2 do
+			if not autoCoin or not closestCoin.Parent or closestCoin:GetAttribute("Collected") then break end
+			hum:MoveTo(closestCoin.Position)
+			task.wait(0.06)
+		end
+		hum.WalkSpeed = speedEnabled and speedValue or prevSpeed
+	end
+
+	if closestCoin and closestCoin.Parent and (closestCoin.Position - hrp.Position).Magnitude <= 12 then
+		if firetouchinterest then
+			pcall(function()
+				firetouchinterest(hrp, closestCoin, 0)
+				task.wait(0.02)
+				firetouchinterest(hrp, closestCoin, 1)
+			end)
+		end
+		coinsCollectedSession += 1
+	end
+
+	isFarming = false
+	task.wait(math.max(0.05, farmSpeed))
+end
+
+-- Anti-AFK automático
+bind(LP.Idled, function()
+	pcall(function()
+		local vu = game:GetService("VirtualUser")
+		vu:CaptureController()
+		vu:ClickButton2(Vector2.new())
+	end)
+end)
+
+-- ═══════════════════════════════════════════════════════
+-- SPECTATE LIMPIO Y FLUIDO (Cámara de tercera persona limpia)
+-- ═══════════════════════════════════════════════════════
+local autoSpecEnabled = false
+local spectateIndex = 0
+local currentSpecPlayer = nil
+local specStatusLabel = nil
+
+local function getAliveCandidates()
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if isPlayerAliveTarget(p) then
+			table.insert(list, p)
+		end
+	end
+	table.sort(list, function(a, b)
+		local ra, rb = getRole(a), getRole(b)
+		if ra == "Murderer" and rb ~= "Murderer" then return true end
+		if rb == "Murderer" and ra ~= "Murderer" then return false end
+		if ra == "Sheriff" and rb ~= "Sheriff" then return true end
+		if rb == "Sheriff" and ra ~= "Sheriff" then return false end
+		return a.Name < b.Name
+	end)
+	return list
+end
+
+local function resetSpectate()
+	currentSpecPlayer = nil
+	Cam.CameraType = Enum.CameraType.Custom
+	local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		Cam.CameraSubject = hum
+	end
+	if specStatusLabel then
+		specStatusLabel.Text = "Spec: Inactivo (Cámara Normal)"
+	end
+end
+
+local function attachSpectateTo(target)
+	if not target or not target.Character then return false end
+	local tHum = target.Character:FindFirstChildOfClass("Humanoid")
+	local tRoot = target.Character:FindFirstChild("HumanoidRootPart") or target.Character:FindFirstChild("Head")
+	if not tHum or tHum.Health <= 0 or not tRoot then return false end
+	currentSpecPlayer = target
+	Cam.CameraType = Enum.CameraType.Custom
+	Cam.CameraSubject = tHum
+	if specStatusLabel then
+		specStatusLabel.Text = "Spec: " .. target.DisplayName .. " [" .. (getRole(target) or "Inoc") .. "]"
+	end
+	return true
+end
+
+local function cycleSpectate()
+	local candidates = getAliveCandidates()
+	if #candidates == 0 then
+		resetSpectate()
+		return nil
+	end
+	spectateIndex = (spectateIndex % #candidates) + 1
+	local target = candidates[spectateIndex]
+	if attachSpectateTo(target) then
+		return target.DisplayName .. " (" .. (getRole(target) or "Inoc") .. ")"
+	end
+	resetSpectate()
+	return nil
+end
+
+local function syncSpectatePeriodic()
+	if not autoSpecEnabled then return end
+	local candidates = getAliveCandidates()
+	if #candidates == 0 then
+		resetSpectate()
+		return
+	end
+	if currentSpecPlayer and isPlayerAliveTarget(currentSpecPlayer) then
+		attachSpectateTo(currentSpecPlayer)
+	else
+		spectateIndex = (spectateIndex % #candidates) + 1
+		attachSpectateTo(candidates[spectateIndex])
+	end
+end
+
+-- ═══════════════════════════════════════════════════════
+-- ALTERNAR MAPA / LOBBY (Sin tocar personajes ni deformar nada)
+-- ═══════════════════════════════════════════════════════
+local mapViewMode = "Normal" -- "Normal", "SoloLobby", "SoloMapa"
+local hiddenMapObjects = {}
+
+local function isLobbyInstance(inst)
+	local cur = inst
+	while cur and cur ~= workspace do
+		local n = string.lower(cur.Name)
+		if string.find(n, "lobby", 1, true) or string.find(n, "spawn", 1, true) then
+			return true
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
+local function isPlayerOrSystemInstance(inst)
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character and (inst == p.Character or inst:IsDescendantOf(p.Character)) then
+			return true
+		end
+	end
+	local cur = inst
+	while cur and cur ~= workspace do
+		local n = cur.Name
+		if n == "PetContainer" or n == "EffectLoader" or n == "ServerStatus" or n == "RCCars" or n == "WeaponDisplays" then
+			return true
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
+local function restoreHiddenMapObjects()
+	for _, entry in ipairs(hiddenMapObjects) do
+		local obj, prevVal = entry[1], entry[2]
+		if obj and obj.Parent then
+			pcall(function()
+				if obj:IsA("BasePart") then
+					obj.LocalTransparencyModifier = prevVal
+				elseif obj:IsA("Decal") or obj:IsA("Texture") then
+					obj.Transparency = prevVal
+				end
+			end)
+		end
+	end
+	table.clear(hiddenMapObjects)
+end
+
+local function applyMapLobbyMode(mode)
+	mapViewMode = mode
+	restoreHiddenMapObjects()
+	if mode == "Normal" then
+		return
+	end
+
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if (obj:IsA("BasePart") or obj:IsA("Decal") or obj:IsA("Texture")) and not isPlayerOrSystemInstance(obj) then
+			local inLobby = isLobbyInstance(obj)
+			local shouldHide = (mode == "SoloLobby" and not inLobby) or (mode == "SoloMapa" and inLobby)
+			if shouldHide then
+				pcall(function()
+					if obj:IsA("BasePart") then
+						table.insert(hiddenMapObjects, {obj, obj.LocalTransparencyModifier})
+						obj.LocalTransparencyModifier = 1
+					elseif obj:IsA("Decal") or obj:IsA("Texture") then
+						table.insert(hiddenMapObjects, {obj, obj.Transparency})
+						obj.Transparency = 1
+					end
+				end)
+			end
+		end
+	end
+end
+
+-- ═══════════════════════════════════════════════════════
+-- FPS BOOST + TEXTURAS MEJORADAS (Optimización gráfica para Móvil)
+-- ═══════════════════════════════════════════════════════
+local fpsBoostEnabled = false
+local enhancedTexturesEnabled = false
+local savedLightingProps = {
+	GlobalShadows = Lighting.GlobalShadows,
+	EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+	EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+}
+
+local function applyEnhancedTextures(on)
+	enhancedTexturesEnabled = on
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and not isPlayerOrSystemInstance(obj) then
+			pcall(function()
+				if on then
+					if obj:GetAttribute("DzTexOrigMat") == nil then
+						obj:SetAttribute("DzTexOrigMat", obj.Material.Name)
+						obj:SetAttribute("DzTexOrigRefl", obj.Reflectance)
+					end
+					if obj.Size.Y <= 2 and obj.Size.X > 6 and obj.Size.Z > 6 then
+						obj.Material = Enum.Material.Slate
+						obj.Reflectance = 0.08
+					else
+						obj.Material = Enum.Material.Metal
+						obj.Reflectance = 0.05
+					end
+				elseif obj:GetAttribute("DzTexOrigMat") ~= nil then
+					local matName = obj:GetAttribute("DzTexOrigMat")
+					local okMat, matEnum = pcall(function() return Enum.Material[matName] end)
+					if okMat and matEnum then obj.Material = matEnum end
+					obj.Reflectance = obj:GetAttribute("DzTexOrigRefl") or 0
+				end
+			end)
+		end
+	end
+end
+
+local function applyFpsBoost(on)
+	fpsBoostEnabled = on
+	if on then
+		enhancedTexturesEnabled = false
+		pcall(function()
+			Lighting.GlobalShadows = false
+			Lighting.EnvironmentSpecularScale = 0
+			Lighting.EnvironmentDiffuseScale = 0
+		end)
+		for _, obj in ipairs(workspace:GetDescendants()) do
+			pcall(function()
+				if obj:IsA("BasePart") then
+					if obj:GetAttribute("DzOrigMat") == nil then
+						obj:SetAttribute("DzOrigMat", obj.Material.Name)
+						obj:SetAttribute("DzOrigRefl", obj.Reflectance)
+						obj:SetAttribute("DzOrigCast", obj.CastShadow)
+					end
+					obj.Material = Enum.Material.SmoothPlastic
+					obj.Reflectance = 0
+					obj.CastShadow = false
+				elseif obj:IsA("Decal") or obj:IsA("Texture") then
+					if obj:GetAttribute("DzOrigTrans") == nil then
+						obj:SetAttribute("DzOrigTrans", obj.Transparency)
+					end
+					obj.Transparency = 1
+				elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+					if obj:GetAttribute("DzOrigEnabled") == nil then
+						obj:SetAttribute("DzOrigEnabled", obj.Enabled)
+					end
+					obj.Enabled = false
+				end
+			end)
+		end
+	else
+		pcall(function()
+			Lighting.GlobalShadows = savedLightingProps.GlobalShadows
+			Lighting.EnvironmentSpecularScale = savedLightingProps.EnvironmentSpecularScale
+			Lighting.EnvironmentDiffuseScale = savedLightingProps.EnvironmentDiffuseScale
+		end)
+		for _, obj in ipairs(workspace:GetDescendants()) do
+			pcall(function()
+				if obj:IsA("BasePart") and obj:GetAttribute("DzOrigMat") ~= nil then
+					local matName = obj:GetAttribute("DzOrigMat")
+					local okMat, matEnum = pcall(function() return Enum.Material[matName] end)
+					if okMat and matEnum then obj.Material = matEnum end
+					obj.Reflectance = obj:GetAttribute("DzOrigRefl") or 0
+					obj.CastShadow = obj:GetAttribute("DzOrigCast") ~= false
+				elseif (obj:IsA("Decal") or obj:IsA("Texture")) and obj:GetAttribute("DzOrigTrans") ~= nil then
+					obj.Transparency = obj:GetAttribute("DzOrigTrans") or 0
+				elseif (obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam")) and obj:GetAttribute("DzOrigEnabled") ~= nil then
+					obj.Enabled = obj:GetAttribute("DzOrigEnabled") ~= false
+				end
+			end)
+		end
+	end
+end
+
+-- ═══════════════════════════════════════════════════════
+-- EXTRAS (Noclip, Speed, Jump, Fullbright, Safe TP, Spectate, FPS)
+-- ═══════════════════════════════════════════════════════
+local noclip = false
+local function doNoclip()
+	if not noclip then return end
+	local char = LP.Character
+	if not char then return end
+	for _, part in ipairs(char:GetDescendants()) do
+		if part:IsA("BasePart") and part.CanCollide then part.CanCollide = false end
+	end
+end
+
+local speedEnabled = false; local speedValue = 40
+local function applySpeed()
+	local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = speedEnabled and speedValue or 16 end
+end
+
+local jumpEnabled = false; local jumpValue = 75
+local function applyJump()
+	local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.UseJumpPower = true
+		hum.JumpPower = jumpEnabled and jumpValue or 50
+	end
+end
+
+local fullbright = false
+local savedL = {Brightness = Lighting.Brightness, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient, FogEnd = Lighting.FogEnd, ClockTime = Lighting.ClockTime}
+local function applyFullbright(on)
+	if on then
+		Lighting.Brightness = 3; Lighting.Ambient = Color3.fromRGB(180,180,180); Lighting.OutdoorAmbient = Color3.fromRGB(180,180,180); Lighting.FogEnd = 100000; Lighting.ClockTime = 14
+	else
+		Lighting.Brightness = savedL.Brightness; Lighting.Ambient = savedL.Ambient; Lighting.OutdoorAmbient = savedL.OutdoorAmbient; Lighting.FogEnd = savedL.FogEnd; Lighting.ClockTime = savedL.ClockTime
+	end
+end
+
+local function teleportToLobbySafe()
+	local hrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return false end
+	local lobby = workspace:FindFirstChild("RegularLobby")
+	local spawns = lobby and lobby:FindFirstChild("Spawns")
+	local sp = spawns and spawns:FindFirstChildWhichIsA("BasePart")
+	if sp then
+		pcall(function() hrp.CFrame = sp.CFrame + Vector3.new(0, 3.5, 0) end)
+		return true
+	end
+	pcall(function() hrp.CFrame = CFrame.new(14.35, 505.5, -38.25) end)
+	return true
+end
+
+safeBtn.MouseButton1Click:Connect(function()
+	tw(safeScale, .1, {Scale = .85})
+	teleportToLobbySafe()
+	task.delay(0.15, function() tw(safeScale, .15, {Scale = 1}) end)
+end)
+
+specBtn.MouseButton1Click:Connect(function()
+	tw(specScale, .1, {Scale = .85})
+	autoSpecEnabled = true
+	local infoStr = cycleSpectate()
+	specBtnLabel.Text = infoStr and "Next Spec" or "No Target"
+	task.delay(0.15, function() tw(specScale, .15, {Scale = 1}) end)
+end)
+
+-- ═══════════════════════════════════════════════════════
+-- PÁGINAS
+-- ═══════════════════════════════════════════════════════
+local info, pgAim, pgESP, pgFarm, pgMisc = newPage("Información"), newPage("Aimbot"), newPage("ESP"), newPage("Farm"), newPage("Extras")
+
+-- INFO
+local hero = row(info, 160)
+local acc = new("Frame", {Size = UDim2.new(0, 4, 1, -28), Position = UDim2.fromOffset(0, 14), BackgroundColor3 = RED2, BorderSizePixel = 0}, hero)
+round(acc, 2); grad(acc, EMBER, RED2, 90)
+local lg = new("Frame", {Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(22, 26), BackgroundColor3 = RED, BorderSizePixel = 0}, hero)
+round(lg, 20); grad(lg, RED2, REDDARK); stroke(lg, EMBER, 2, .2)
+local li = new("ImageLabel", {Size = UDim2.fromScale(1,1), BackgroundTransparency = 1, Image = Cfg.LogoId, ScaleType = Enum.ScaleType.Crop}, lg)
+round(li, 20)
+lbl(hero, "Dreikz Hub", 22, BONE, Enum.Font.GothamBlack, UDim2.fromOffset(112, 22), UDim2.new(1, -128, 0, 28))
+lbl(hero, "MM2 Edition", 13, EMBER_L, Enum.Font.GothamBold, UDim2.fromOffset(112, 52), UDim2.new(1, -128, 0, 18))
+local infoText = lbl(hero, "¡Únete a nuestro Discord para más actualizaciones y visita nuestra web para los mejores scripts!", 11, ASH, Enum.Font.GothamMedium, UDim2.fromOffset(112, 80), UDim2.new(1, -128, 0, 50))
+infoText.TextWrapped = true
+addLink(info, {icon = "💬", name = "Únete a nuestro Discord", url = Cfg.Discord, c1 = DISCORD, c2 = DISCORD2})
+addLink(info, {icon = "🌐", name = "Visita nuestra Web", url = Cfg.Website, c1 = WEB, c2 = WEB2})
+addFooter(info, "© TheDreikz · Dreikz Hub / MM2 · Actualizaciones constantes")
+
+-- AIMBOT
+addToggle(pgAim, "Aimbot (Botón)", "Apunta directo al Murderer y dispara/golpea", true, function(on) killEnabled = on; killBtn.Visible = on end)
+addToggle(pgAim, "Botón Recoger Arma", "Aparece botón para agarrar pistola", true, function(on) pickupBtn.Visible = on end)
+addToggle(pgAim, "Botón Safe TP", "Botón rápido para ir al Lobby/Spawn", false, function(on) safeBtn.Visible = on end)
+addToggle(pgAim, "Botón Next Spec", "Botón en pantalla para cambiar espectador", false, function(on) specBtn.Visible = on end)
+addToggle(pgAim, "Aim Lock Cámara", "Fija la cámara directo al Murderer", false, function(on) aimLockEnabled = on end)
+addToggle(pgAim, "Auto Shoot / Attack", "Dispara o apuñala automáticamente al Murderer", false, function(on) autoShootEnabled = on end)
+addButton(pgAim, "Modo Objetivo: Solo Murderer", function(btn)
+	if targetMode == "Murderer" then
+		targetMode = "Auto"
+		btn.Text = "Modo Objetivo: Auto (Prioriza Murderer)"
+	elseif targetMode == "Auto" then
+		targetMode = "Sheriff"
+		btn.Text = "Modo Objetivo: Solo Sheriff"
+	elseif targetMode == "Sheriff" then
+		targetMode = "Closest"
+		btn.Text = "Modo Objetivo: Más Cercano"
+	else
+		targetMode = "Murderer"
+		btn.Text = "Modo Objetivo: Solo Murderer"
+	end
+	aimTargetRole = resolveTargetRole()
+end, EMBER)
+
+-- ESP & HOLOGRAMA
+addToggle(pgESP, "ESP por roles", "Rojo=Murder, Azul=Sheriff, Verde=Inocente", true, function(on) espEnabled = on end)
+addToggle(pgESP, "Holograma Cuadrícula", "Cuadrícula limpia en jugadores sin líneas", true, function(on) holoGridEnabled = on end)
+addToggle(pgESP, "ESP Nombres + Distancia", "Muestra rol, nombre y distancia en metros", true, function(on) nameEspEnabled = on end)
+addToggle(pgESP, "ESP Gun Drop", "Resalta el arma caída en el mapa", true, function(on) gunEspEnabled = on end)
+addToggle(pgESP, "ESP Trampas", "Resalta trampas colocadas en el mapa", false, function(on) trapEspEnabled = on end)
+
+-- FARM
+addToggle(pgFarm, "Auto-Farm Monedas", "Recolecta monedas (Anti-Ban)", false, function(on) autoCoin = on end)
+addToggle(pgFarm, "Auto-Grab Gun", "Recoge automáticamente el arma si cae", false, function(on) autoGrabGun = on end)
+addSlider(pgFarm, "Velocidad Farm", 1, 10, 3, function(v) farmSpeed = v / 10 end)
+addButton(pgFarm, "Método Farm: SmartWalk", function(btn)
+	if farmMode == "SmartWalk" then
+		farmMode = "TweenTP"
+		btn.Text = "Método Farm: TweenTP"
+	elseif farmMode == "TweenTP" then
+		farmMode = "InstantTP"
+		btn.Text = "Método Farm: InstantTP"
+	else
+		farmMode = "SmartWalk"
+		btn.Text = "Método Farm: SmartWalk"
+	end
+end, GOLD)
+addButton(pgFarm, "Recoger Gun Caída Ahora", function(btn)
+	local ok = grabDroppedGunOnce()
+	btn.Text = ok and "Gun Recogida ✓" or "No hay Gun Caída"
+	task.delay(1.2, function() btn.Text = "Recoger Gun Caída Ahora" end)
+end, GREEN)
+
+-- EXTRAS
+addToggle(pgMisc, "FPS Boost", "Optimiza sombras, texturas y partículas para más FPS", false, function(on) applyFpsBoost(on) end)
+addToggle(pgMisc, "Texturas Limpias", "Aplica acabado nítido de suelo/metal sin saturar", false, function(on) applyEnhancedTextures(on) end)
+addButton(pgMisc, "Vista Mundo: Normal (Mapa + Lobby)", function(btn)
+	if mapViewMode == "Normal" then
+		applyMapLobbyMode("SoloLobby")
+		btn.Text = "Vista Mundo: Solo Lobby"
+	elseif mapViewMode == "SoloLobby" then
+		applyMapLobbyMode("SoloMapa")
+		btn.Text = "Vista Mundo: Solo Mapa"
+	else
+		applyMapLobbyMode("Normal")
+		btn.Text = "Vista Mundo: Normal (Mapa + Lobby)"
+	end
+end, EMBER)
+addToggle(pgMisc, "Auto-Spec (Cada 3s)", "Sigue vivos y cambia solo si mueren (cada 3s)", false, function(on)
+	autoSpecEnabled = on
+	if on then
+		syncSpectatePeriodic()
+	else
+		resetSpectate()
+	end
+end)
+local specStatusRow = row(pgMisc, 42)
+specStatusLabel = lbl(specStatusRow, "Spec: Inactivo (Cámara Normal)", 12, EMBER_L, Enum.Font.GothamBold, UDim2.fromOffset(18, 0), UDim2.new(1, -36, 1, 0))
+addToggle(pgMisc, "Noclip", "Atraviesa paredes", false, function(on)
+	noclip = on
+	if not on then local char = LP.Character; if char then for _, p in ipairs(char:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end end end
+end)
+addToggle(pgMisc, "Speed Hack", "Corre más rápido", false, function(on) speedEnabled = on; applySpeed() end)
+addSlider(pgMisc, "Velocidad", 16, 120, 40, function(v) speedValue = v; if speedEnabled then applySpeed() end end)
+addToggle(pgMisc, "High Jump", "Salta más alto", false, function(on) jumpEnabled = on; applyJump() end)
+addSlider(pgMisc, "Potencia Salto", 50, 180, 75, function(v) jumpValue = v; if jumpEnabled then applyJump() end end)
+addToggle(pgMisc, "Fullbright", "Quita la oscuridad", false, function(on) fullbright = on; applyFullbright(on) end)
+addButton(pgMisc, "TP Seguro al Lobby", function(btn)
+	teleportToLobbySafe()
+	btn.Text = "TP al Lobby ✓"
+	task.delay(1, function() btn.Text = "TP Seguro al Lobby" end)
+end, PURPLE)
+addButton(pgMisc, "Spectate Siguiente Jugador", function(btn)
+	autoSpecEnabled = true
+	local infoStr = cycleSpectate()
+	btn.Text = infoStr and ("Viendo: " .. infoStr) or "Sin Objetivos (Cámara Normal)"
+	task.delay(1.5, function() btn.Text = "Spectate Siguiente Jugador" end)
+end, BLUE)
+addButton(pgMisc, "Volver Cámara a Mi Personaje", function(btn)
+	autoSpecEnabled = false
+	resetSpectate()
+	btn.Text = "Cámara Restaurada ✓"
+	task.delay(1, function() btn.Text = "Volver Cámara a Mi Personaje" end)
+end, ASH)
+
+-- ═══════════════════════════════════════════════════════
+-- LOOP
+-- ═══════════════════════════════════════════════════════
+local espTimer, coinTimer, autoShootTimer, specSyncTimer = 0, 0, 0, 0
+bind(RS.RenderStepped, function(dt)
+	if dt > 0.1 then dt = 0.1 end
+	if main.Visible then bgrad.Rotation = (bgrad.Rotation + dt * 55) % 360 end
+	espTimer = espTimer + dt
+	if espTimer >= 1/20 then espTimer = 0; pcall(updateESP) end
+	if noclip then pcall(doNoclip) end
+	coinTimer = coinTimer + dt
+	if coinTimer >= farmSpeed then coinTimer = 0; pcall(collectCoins) end
+
+	specSyncTimer = specSyncTimer + dt
+	if specSyncTimer >= 3 then
+		specSyncTimer = 0
+		if autoSpecEnabled then
+			pcall(syncSpectatePeriodic)
+		end
+	end
+
+	if aimLockEnabled and killEnabled then
+		pcall(function()
+			local target = getKillTarget()
+			local aimPart = getBestAimPart(target)
+			if aimPart then
+				aimDirectlyAtPosition(aimPart.Position)
+			end
+		end)
+	end
+
+	if autoShootEnabled and killEnabled and not killCooldown then
+		autoShootTimer = autoShootTimer + dt
+		if autoShootTimer >= 0.25 then
+			autoShootTimer = 0
+			pcall(function()
+				local target = getKillTarget()
+				if target then
+					triggerKillAction()
+				end
+			end)
+		end
+	end
+end)
+
+-- ═══════════════════════════════════════════════════════
+-- DRAG + BURBUJA
+-- ═══════════════════════════════════════════════════════
+local mainDrag = makeDraggable(main)
+local bubble = new("Frame", {Name = "Bubble", Size = UDim2.fromOffset(60, 60), Position = UDim2.fromScale(.5, .5), AnchorPoint = Vector2.new(.5, .5), BackgroundColor3 = RED, BorderSizePixel = 0, Visible = false, Active = true}, gui)
+round(bubble, 30); grad(bubble, RED2, REDDARK)
+stroke(bubble, EMBER, 2, .15)
+local bubbleScale = new("UIScale", {Scale = 0}, bubble)
+new("ImageLabel", {Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Image = Cfg.LogoId, ScaleType = Enum.ScaleType.Crop}, bubble)
+round(bubble:FindFirstChildOfClass("ImageLabel"), 27)
+
+local bubbleDrag
+local isMin, locked, closing = false, false, false
+local function toOpen()
+	if not isMin or locked or closing then return end
+	locked = true; isMin = false
+	mainDrag.Set(bubbleDrag.Get())
+	tw(bubbleScale, .2, {Scale = .2}, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	task.delay(.18, function()
+		bubble.Visible = false; mainScale.Scale = .7; main.GroupTransparency = 1; main.Visible = true
+		tw(mainScale, .55, {Scale = 1}, Enum.EasingStyle.Back); tw(main, .3, {GroupTransparency = 0})
+		task.delay(.4, function() locked = false end)
+	end)
+end
+local function toMin()
+	if isMin or locked or closing then return end
+	locked = true; isMin = true
+	bubbleDrag.Set(mainDrag.Get())
+	tw(mainScale, .3, {Scale = .5}, Enum.EasingStyle.Quint, Enum.EasingDirection.In); tw(main, .28, {GroupTransparency = 1})
+	task.delay(.3, function()
+		main.Visible = false; bubbleScale.Scale = .2; bubble.Visible = true
+		tw(bubbleScale, .5, {Scale = 1}, Enum.EasingStyle.Back)
+		task.delay(.3, function() locked = false end)
+	end)
+end
+bubbleDrag = makeDraggable(bubble, toOpen)
+
+local function closeAll()
+	if closing then return end
+	closing = true
+	restoreHiddenMapObjects()
+	tw(mainScale, .3, {Scale = .85}, Enum.EasingStyle.Quint, Enum.EasingDirection.In); tw(main, .3, {GroupTransparency = 1})
+	if bubble.Visible then tw(bubbleScale, .25, {Scale = 0}) end
+	task.delay(.34, function() gui:Destroy(); extraGui:Destroy() end)
+end
+minBtn.MouseButton1Click:Connect(toMin)
+closeBtn.MouseButton1Click:Connect(closeAll)
+bind(UIS.InputBegan, function(i, gp) if not gp and i.KeyCode == Cfg.ToggleKey then if isMin then toOpen() else toMin() end end end)
+LP.CharacterAdded:Connect(function()
+	task.wait(1)
+	applySpeed()
+	applyJump()
+	if not autoSpecEnabled then
+		resetSpectate()
+	else
+		syncSpectatePeriodic()
+	end
+end)
+
+local function updateOnline() countLbl.Text = #Players:GetPlayers() .. " online" end
+bind(Players.PlayerAdded, updateOnline)
+bind(Players.PlayerRemoving, function() task.defer(updateOnline) end)
+updateOnline()
+
+tw(mainScale, .7, {Scale = 1}, Enum.EasingStyle.Back)
+tw(main, .45, {GroupTransparency = 0})
+switchTo("Información")
